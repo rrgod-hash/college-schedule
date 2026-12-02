@@ -84,7 +84,6 @@ document.getElementById("scheduleTab").onclick=()=>tab("schedule");document.getE
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 render();
 
-
 async function connectServer() {
   try {
     const response = await fetch(
@@ -98,25 +97,31 @@ async function connectServer() {
 
     const data = await response.json();
 
-    console.log("College Schedule:", data);
-
-    if (Array.isArray(data.lessons) &&
-        data.date === "2026-11-30") {
-      days[0].lessons = data.lessons.map(lesson => [
-        String(lesson.number),
-        lesson.subject,
-        lesson.teacher + " · " + lesson.room +
-        (lesson.subgroup ? " (подгруппа " +
-        lesson.subgroup + ")" : "")
-      ]);
-
+    if (
+      data.group === "56-55" &&
+      data.weekStart === "2026-11-30" &&
+      Array.isArray(data.days) &&
+      data.days.length === 7 &&
+      data.days.every(day => Array.isArray(day.lessons))
+    ) {
+      days.splice(0, days.length, ...data.days);
       render();
+
+      console.log("Расписание загружено с сервера", data);
+
+      const note = document.querySelector(".note");
+
+      if (note) {
+        note.textContent =
+          "Расписание загружено с сервера. Источник: ручное обновление.";
+      }
     }
   } catch (error) {
-    console.error("Ошибка подключения:", error);
+    console.error("Ошибка загрузки расписания:", error);
   }
 }
 
 connectServer();
+
 </script>
 </body></html>
