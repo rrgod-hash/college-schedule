@@ -1,127 +1,22 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101116">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="College">
-  <link rel="manifest" href="manifest.json">
-  <title>College Schedule</title>
-  <style>
-    :root{color-scheme:dark;--bg:#101116;--panel:#1b1c25;--panel2:#242531;--text:#f5f5f7;--muted:#a1a1ad;--accent:#a78bfa;--line:#30313d}
-    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 90% 0%,#29213c 0,transparent 35%),var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
-    .app{max-width:560px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;padding:24px 2px 18px}.brand{font-size:29px;font-weight:800;letter-spacing:-1.3px}.brand span{color:var(--accent)}.group{border:1px solid #554675;background:#292239;color:#d8caff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700}
-    .sub{color:var(--muted);font-size:13px;margin:0 0 18px}.weekbar{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:10px;margin-bottom:18px}.weekbar button,.tab{border:0;background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px;font-size:17px}.weektitle{text-align:center;font-size:13px;font-weight:650}.weektitle small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
-    .sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.sectionhead h2{font-size:18px;margin:0}.sectionhead span{font-size:12px;color:var(--accent)}
-    .day{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:15px;margin-bottom:12px}.dayhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dayname{font-weight:750}.date{font-size:12px;color:var(--muted)}.today{border-color:#8066b6;box-shadow:0 0 0 1px #8066b633}
-    .lesson{display:grid;grid-template-columns:40px 1fr;gap:11px;padding:11px 0;border-top:1px solid var(--line)}.lesson:first-of-type{border-top:0}.num{height:38px;border-radius:12px;background:#302943;color:#d4c4ff;display:grid;place-items:center;font-weight:800}.name{font-size:14px;font-weight:700;line-height:1.35}.meta{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}.empty{color:var(--muted);font-size:13px;padding:8px 0}
-    .note{background:#1b1c25;border:1px solid var(--line);border-radius:15px;padding:13px;color:var(--muted);font-size:12px;line-height:1.5;margin:18px 0}.bottom{display:flex;gap:9px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));background:#101116dd;backdrop-filter:blur(16px);padding:10px 0}.bottom button{flex:1;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel);color:var(--text);font-weight:650}.bottom button.active{background:#302943;border-color:#68528e;color:#e3d8ff}
-    .hidden{display:none}.settings{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}.settings label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}.settings input{width:100%;border:1px solid var(--line);background:#11121a;color:var(--text);padding:12px;border-radius:11px;font-size:15px}.settings p{color:var(--muted);font-size:12px;line-height:1.5}.settings button{margin-top:14px;width:100%;border:0;background:#6d55a0;color:white;padding:13px;border-radius:12px;font-weight:700}
-  </style>
-</head>
-<body>
-<div class="app">
-  <header class="top"><div class="brand">College <span>Schedule.</span></div><div class="group">ГРУППА 56–55</div></header>
-  <p class="sub">Твоё расписание — всегда под рукой</p>
-  <main id="scheduleView">
-    <div class="weekbar"><button id="prev" aria-label="Предыдущая неделя">‹</button><div class="weektitle" id="weekTitle">30 ноября — 6 декабря<small>2026 · неделя расписания</small></div><button id="next" aria-label="Следующая неделя">›</button></div>
-    <div class="sectionhead"><h2>Расписание недели</h2><span id="count">14 занятий</span></div>
-    <div id="days"></div>
-    <div class="note">Это первая демонстрационная версия на основе расписания, которое ты прислал. Автоматическое получение новых недель и авторизация на портале пока не подключены.</div>
-  </main>
-  <main id="settingsView" class="hidden">
-    <div class="sectionhead"><h2>Настройки</h2></div>
-    <div class="settings">
-      <b>Аккаунт колледжа</b>
-      <p>Подключение авторизации добавим после проверки безопасного способа входа на портал. Не вводи здесь пароль: эта демонстрационная версия пока не отправляет данные на сервер.</p>
-      <label>Группа</label><input value="56-55" readonly>
-      <label>Источник расписания</label><input value="portal.petrocollege.ru" readonly>
-    </div>
-  </main>
-  <nav class="bottom"><button id="scheduleTab" class="active">Расписание</button><button id="settingsTab">Настройки</button></nav>
-</div>
-<script>
-const days = [
- {name:"Понедельник",date:"30 ноября",lessons:[
-  ["1","Русский язык","Титова Ирина Евгеньевна · 1/201"],
-  ["2","Иностранный язык","Семушина Александра Игоревна · 4/302 (подгруппа 1); Ласкина Зоя Владимировна · 4/109 (подгруппа 2)"],
-  ["3","ДОП: Современные траектории профессиональной карьеры","Антонова Виктория Викторовна · 4/205"]]},
- {name:"Вторник",date:"1 декабря",lessons:[
-  ["1","Русский язык","Титова Ирина Евгеньевна · 1/201"],
-  ["2","Физика","Сальников Владимир Викторович · 4/311"],
-  ["3","Математика","Туманова Ольга Анатольевна · 1/223"]]},
- {name:"Среда",date:"2 декабря",lessons:[
-  ["2","Физическая культура","Соболева Галина Михайловна · спортзал №1 (подгруппа 1); Карнаухова Анастасия Владимировна · спортзал №1 (подгруппа 2)"],
-  ["3","Информатика","Антонов Сергей Ливерьевич · 1/335 (подгруппа 1 и 2)"],
-  ["6","Основы безопасности и защиты Родины","Смирнова Диана Яковлевна · дистанционно, СДО.27"]]},
- {name:"Четверг",date:"3 декабря",lessons:[
-  ["1","Разговоры о важном — 45 минут","Сальников Владимир Викторович · 4/311"],
-  ["2","Математика","Туманова Ольга Анатольевна · 1/223"],
-  ["3","География","Чемисова Наталья Анатольевна · 1/329"],
-  ["4","История","Слушконис Татьяна Валерьевна · 1/308"],
-  ["6","Математика","Туманова Ольга Анатольевна · дистанционно, СДО.139"]]},
- {name:"Пятница",date:"4 декабря",lessons:[
-  ["2","Химия","Худова Анна Вадимовна · 4/307"],
-  ["3","История","Слушконис Татьяна Валерьевна · 1/228"],
-  ["4","Математика","Туманова Ольга Анатольевна · 1/223"]]},
- {name:"Суббота",date:"5 декабря",lessons:[]},
- {name:"Воскресенье",date:"6 декабря",lessons:[]}
-];
-let weekOffset=0;
-const daysEl=document.getElementById("days");
-function render(){
- document.getElementById("weekTitle").innerHTML=weekOffset===0?'30 ноября — 6 декабря<small>2026 · загруженная неделя</small>':`Неделя ${weekOffset>0?"+":""}${weekOffset}<small>Данные этой недели ещё не загружены</small>`;
- daysEl.innerHTML="";
- if(weekOffset!==0){daysEl.innerHTML='<div class="day"><div class="empty">Для этой недели пока нет данных. Подключение к порталу появится в следующей версии.</div></div>';document.getElementById("count").textContent="нет данных";return;}
- const count=days.reduce((a,d)=>a+d.lessons.length,0);document.getElementById("count").textContent=count+" занятий";
- days.forEach((d,i)=>{const card=document.createElement("section");card.className="day"+(i===2?" today":"");let html=`<div class="dayhead"><div class="dayname">${d.name}</div><div class="date">${d.date}</div></div>`;if(!d.lessons.length)html+='<div class="empty">Занятий нет</div>';d.lessons.forEach(l=>{html+=`<div class="lesson"><div class="num">${l[0]}</div><div><div class="name">${l[1]}</div><div class="meta">${l[2]}</div></div></div>`});card.innerHTML=html;daysEl.appendChild(card)});
-}
-document.getElementById("prev").onclick=()=>{weekOffset--;render()};document.getElementById("next").onclick=()=>{weekOffset++;render()};
-function tab(which){document.getElementById("scheduleView").classList.toggle("hidden",which!=="schedule");document.getElementById("settingsView").classList.toggle("hidden",which!=="settings");document.getElementById("scheduleTab").classList.toggle("active",which==="schedule");document.getElementById("settingsTab").classList.toggle("active",which==="settings")}
-document.getElementById("scheduleTab").onclick=()=>tab("schedule");document.getElementById("settingsTab").onclick=()=>tab("settings");
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-render();
-
-async function connectServer() {
-  try {
-    const response = await fetch(
-      "https://college-schedule.denispestrikov5.workers.dev/",
-      { cache: "no-store" }
-    );
-
-    if (!response.ok) {
-      throw new Error("HTTP " + response.status);
-    }
-
-    const data = await response.json();
-
-    if (
-      data.group === "56-55" &&
-      data.weekStart === "2026-11-30" &&
-      Array.isArray(data.days) &&
-      data.days.length === 7 &&
-      data.days.every(day => Array.isArray(day.lessons))
-    ) {
-      days.splice(0, days.length, ...data.days);
-      render();
-
-      console.log("Расписание загружено с сервера", data);
-
-      const note = document.querySelector(".note");
-
-      if (note) {
-        note.textContent =
-          "Расписание загружено с сервера. Источник: ручное обновление.";
-      }
-    }
-  } catch (error) {
-    console.error("Ошибка загрузки расписания:", error);
-  }
-}
-
-connectServer();
-
-</script>
-</body></html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101116"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23302943'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' fill='%23d4c4ff'%3EC%3C/text%3E%3C/svg%3E"><title>College Schedule</title><style>
+:root{color-scheme:dark;--bg:#101116;--panel:#1b1c25;--accent:#a78bfa;--muted:#a1a1ad;--line:#30313d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#29213c,transparent 45%),var(--bg);color:#f5f5f7;font:16px system-ui,sans-serif;min-height:100vh}.app{max-width:620px;margin:auto;padding:24px 16px 100px}header,.row,.weekbar,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(23px,5vw,30px);letter-spacing:-1px;margin:0}h1 span,.accent{color:var(--accent)}small,.muted{color:var(--muted);font-size:13px}.group{border:1px solid #514568;border-radius:30px;padding:8px 12px;font-size:12px;white-space:nowrap}button{font:inherit;color:inherit;background:#242531;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}button:disabled{opacity:.5}button:focus-visible{outline:2px solid var(--accent)}.weekbar,.day,.settings,.note{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:14px 0}.weekbar{text-align:center}.day.today{border-color:var(--accent)}.lesson{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.num{background:#302943;color:#d4c4ff;border-radius:12px;display:grid;place-items:center;height:40px;font-weight:bold}.day h3{margin:0;font-size:17px}.day .row{margin-bottom:12px}.lesson small{display:block;margin-top:5px;line-height:1.5}h2{font-size:18px}.status{font-size:13px}.status.ok{color:#86efac}.status.bad{color:#fbbf24}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(620px,100%);background:#101116ee;padding:10px 16px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}nav button{flex:1}nav .active{background:#302943;border-color:#75639c}.hidden{display:none}.note{font-size:13px;line-height:1.5}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#101116;color:inherit;margin:8px 0}
+</style></head><body><div class="app"><header><h1>College <span>Schedule.</span></h1><b class="group">ГРУППА 56–55</b></header><p class="muted">Твоё расписание — всегда под рукой</p><div class="row"><span id="status" class="status" role="status">Подключение…</span><button id="refresh">↻ Обновить</button></div><p id="updated" class="muted"></p><main id="scheduleView"><div class="weekbar"><button id="prev" aria-label="Предыдущая неделя">‹</button><div><b id="weekTitle"></b><br><small id="weekType"></small></div><button id="next" aria-label="Следующая неделя">›</button></div><div class="row"><h2>Расписание недели</h2><small id="count" class="accent"></small></div><div id="days"></div><div id="note" class="note"></div></main><main id="settingsView" class="hidden"><h2>Настройки</h2><div class="settings"><label for="endpoint">Адрес API расписания</label><input id="endpoint" type="url"><button id="save">Сохранить и обновить</button><p class="muted">Пароль колледжа и API-ключ здесь не нужны. Источник расписания пока обновляется вручную.</p></div></main><nav><button id="scheduleTab" class="active">Расписание</button><button id="settingsTab">Настройки</button></nav></div><script>
+'use strict';
+const $=id=>document.getElementById(id), base='https://college-schedule.denispestrikov5.workers.dev';
+const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let endpoint=storage.get('cs.endpoint')||base+'/schedule', weeks={}, updated=null, busy=false;
+try{weeks=JSON.parse(storage.get('cs.weeks')||'{}');updated=storage.get('cs.updated')}catch{}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function date(s){return new Date(s+'T12:00:00')}
+function add(d,n){let a=new Date(d);a.setDate(a.getDate()+n);return a}
+function monday(d){return add(d,-((d.getDay()+6)%7))}
+function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+let selected=iso(monday(date(today())));
+const fmt=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function render(){let w=weeks[selected],start=date(selected);$('weekTitle').textContent=fmt(start)+' — '+fmt(add(start,6));$('weekType').textContent=w?.weekType||w?.parity||'Тип недели не указан';$('days').replaceChildren();$('count').textContent=w?w.days.reduce((n,d)=>n+d.lessons.length,0)+' занятий':'';$('updated').textContent=updated?'Последняя загрузка: '+new Date(updated).toLocaleString('ru-RU'): 'Расписание ещё не загружено';$('note').textContent=w?(w.source==='manual'?'Источник: Cloudflare KV · ручное обновление':'Источник: сервер Cloudflare'):'На эту неделю пока нет данных на сервере.';if(!w)return;w.days.forEach((d,i)=>{let current=iso(add(start,i))===today(),card=el('section','day'+(current?' today':'')),head=el('div','row');head.append(el('h3','',d.name+(current?' · Сегодня':'')),el('small','',d.date||fmt(add(start,i))));card.append(head);if(!d.lessons.length)card.append(el('p','muted','Нет занятий'));d.lessons.forEach(l=>{let line=el('div','lesson'),info=el('div');info.append(el('b','',String(l[1])),el('small','',String(l[2]||'')));line.append(el('div','num',String(l[0])),info);card.append(line)});$('days').append(card)})}
+function valid(w){return w&&w.group==='56-55'&&/^\d{4}-\d{2}-\d{2}$/.test(w.weekStart)&&Array.isArray(w.days)&&w.days.length===7&&w.days.every(d=>Array.isArray(d.lessons)&&d.lessons.every(l=>Array.isArray(l)&&l.length>=2))}
+async function load(){if(busy)return;busy=true;$('refresh').disabled=true;$('status').className='status';$('status').textContent='Загрузка…';try{let candidates=[endpoint];if(endpoint===base+'/schedule')candidates.push(base+'/schedule/week',base+'/schedule-week',base+'/week',base+'/');let w;for(let url of candidates){try{let r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(r.ok){let v=await r.json();if(valid(v)){w=v;break}}}catch{}}if(!w)throw Error('Нет данных недели');weeks[w.weekStart]=w;updated=new Date().toISOString();storage.set('cs.weeks',JSON.stringify(weeks));storage.set('cs.updated',updated);$('status').className='status ok';$('status').textContent='● Расписание получено с сервера'}catch{$('status').className='status bad';$('status').textContent=Object.keys(weeks).length?'● Сервер недоступен — сохранённые данные':'● Не удалось загрузить расписание'}finally{busy=false;$('refresh').disabled=false;render()}}
+$('prev').onclick=()=>{selected=iso(add(date(selected),-7));render()};$('next').onclick=()=>{selected=iso(add(date(selected),7));render()};$('refresh').onclick=load;$('endpoint').value=endpoint;$('save').onclick=()=>{try{let u=new URL($('endpoint').value);if(u.protocol!=='https:')throw Error();endpoint=u.href;storage.set('cs.endpoint',endpoint);load()}catch{alert('Укажи корректный HTTPS-адрес API')}};function tab(settings){$('scheduleView').classList.toggle('hidden',settings);$('settingsView').classList.toggle('hidden',!settings);$('scheduleTab').classList.toggle('active',!settings);$('settingsTab').classList.toggle('active',settings)}$('scheduleTab').onclick=()=>tab(false);$('settingsTab').onclick=()=>tab(true);render();load();window.addEventListener('online',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
